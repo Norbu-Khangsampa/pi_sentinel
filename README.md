@@ -6,7 +6,7 @@ proportional controller with a deadband.**
 
 | | |
 |---|---|
-| **Measured result** | Tracking performance: in progress, no results published yet (`tools/fps_benchmark.py` measures camera throughput) |
+| **Measured result** | Camera pipeline: 29.8 FPS at 640×480 (3 × 30 s runs); colour detection + control: 1.7 ms per frame. Tracking results: not measured yet ([test plan](docs/test-plan.md), [raw data](data/)) |
 | **Demo** | Tracking clip: coming soon |
 
 ### System diagram
