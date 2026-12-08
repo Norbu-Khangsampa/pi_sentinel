@@ -2,5 +2,5 @@
 [INFO] Running performance test for 30 seconds...
 --- PERFORMANCE RESULTS ---
 Total frames: 894
-Elapsed time: 30.01 seconds
-Average FPS:  29.79
+Elapsed time: 30.02 seconds
+Average FPS:  29.78

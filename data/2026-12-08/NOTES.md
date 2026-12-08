@@ -13,3 +13,15 @@ still shows software PWM; `T2_camera_shift.csv` was taken with hardware PWM).
 
 Next session: fix the servo, put the purple lid ~1 m in front of the camera,
 then run `tools/run_session.sh`.
+
+## Second run, 17:42 (`session_1742.txt`), stopped by hand during T4
+
+| File | Valid? | Notes |
+|---|---|---|
+| `T1_fps_run01-03.txt` (overwritten) | yes | 29.78 FPS in all three 30 s runs, same as the first set |
+| `calibration/`, `src/config.py` | yes | purple lid HSV limits (149,81,56)–(169,246,229); found in 15/15 frames. The lid filled 90 % of the frame, i.e. it was held right in front of the camera, not at 1 m |
+| `T2_camera_shift.csv` (overwritten) | no | lid covered most of the view, so the image matching was unreliable (confidence 0.01–0.17 on most moves); the session's servo check passed by mistake. The first T2 (no lid in view, confidence 0.84) showed no movement. The check now needs confident shifts on at least half the moves |
+| `T3_1m_room.csv` | no | target detected in 0 % of frames (lid no longer in view) |
+| `T4_*` | no | detection 0–88 % and changing between runs, so the target was moving or out of view; the servo is still not confirmed to move. Not usable as step-response data |
+
+Still open: servo not turning the camera; rerun with the lid standing still about 1 m away.

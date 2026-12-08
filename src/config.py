@@ -17,8 +17,8 @@ SERVO_MIN_PULSE = 0.0005   # 500 us  -> 0 degrees
 SERVO_MAX_PULSE = 0.0025   # 2500 us -> 180 degrees
 
 # --- Target colour (HSV), found with tools/color_tuner.py --------------------
-HSV_LOWER = (27, 35, 147)
-HSV_UPPER = (49, 87, 203)
+HSV_LOWER = (149, 81, 56)
+HSV_UPPER = (169, 246, 229)
 MIN_TARGET_AREA = 300      # ignore blobs smaller than this many pixels
 
 # --- Control loop -----------------------------------------------------------

@@ -1,0 +1,40 @@
+=== T0 setup ===
+date:        2026-12-08T17:42:00-05:00
+gpio18:      18: a3    pd | lo // GPIO18 = PWM0_CHAN2
+pwm overlay: dtoverlay=pwm-2chan,pin=18,func=2,pin2=19,func2=2
+throttled:   throttled=0x0   (0x0 = no under-voltage or throttling so far)
+cpu temp:    temp=46.6'C
+=== T2 servo moves the camera? ===
+angle  120.0  (delta  +30.0)  image shift x    -0.0 px  y   +0.7 px  confidence 0.07
+angle   90.0  (delta   +0.0)  image shift x    -0.4 px  y   -0.1 px  confidence 0.17
+median image shift: 7.1 px per commanded degree (1/6 moves produced a shift > 2 px)
+saved data/2026-12-08/T2_camera_shift.csv
+=== calibrate target colour ===
+largest blob: 275577 px (89.7% of frame), centre x=352 y=239
+blob HSV median: (156, 186, 104)
+suggested HSV_LOWER = (149, 81, 56)
+suggested HSV_UPPER = (169, 246, 229)
+tracker finds the target in 15/15 frames; 0 matching px outside the target blob
+saved data/2026-12-08/calibration/snapshot.jpg and mask.png
+updated src/config.py
+HSV_LOWER = (149, 81, 56)
+HSV_UPPER = (169, 246, 229)
+=== T1 camera throughput, 3 x 30 s ===
+Average FPS:  29.78
+Average FPS:  29.78
+Average FPS:  29.78
+=== T3 detection, servo frozen, 10 s (target in place) ===
+2026-12-08 17:43:58,063 INFO Camera closed successfully.
+=== T4 step response (start 15 deg off target, both sides) ===
+2026-12-08 17:44:08,400 INFO Camera closed successfully.
+2026-12-08 17:44:19,760 INFO Camera closed successfully.
+2026-12-08 17:44:31,132 INFO Camera closed successfully.
+2026-12-08 17:44:42,486 INFO Camera closed successfully.
+2026-12-08 17:44:53,663 INFO Camera closed successfully.
+2026-12-08 17:45:05,012 INFO Camera closed successfully.
+2026-12-08 17:45:16,372 INFO Camera closed successfully.
+2026-12-08 17:45:27,732 INFO Camera closed successfully.
+2026-12-08 17:45:39,082 INFO Camera closed successfully.
+2026-12-08 17:45:50,442 INFO Camera closed successfully.
+2026-12-08 17:46:01,784 INFO Camera closed successfully.
+2026-12-08 17:46:13,144 INFO Camera closed successfully.

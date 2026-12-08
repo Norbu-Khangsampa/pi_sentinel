@@ -1,20 +1,15 @@
-date:        2026-12-08T17:17:45-05:00
-git commit:  6153f12 (uncommitted changes)
+date:        2026-12-08T17:42:00-05:00
+git commit:  bd0df67 (uncommitted changes)
 board:       Raspberry Pi 5 Model B Rev 1.1
 os:          Debian GNU/Linux 13 (trixie) / kernel 6.18.50+rpt-rpi-2712
 python:      Python 3.13.5
-[0:14:10.017338503] [2797]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2+rpt20260817
-[0:14:10.025730101] [2803]  INFO RPI pisp.cpp:725 libpisp version v1.7.0 07-08-2026 (09:22:13)
-[0:14:10.033335975] [2803]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/pisp/imx219.json
-[0:14:10.040367757] [2803]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@1000120000/rp1/i2c@80000/imx219@10' for pipeline handler rpi/pisp
-[0:14:10.040399720] [2803]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@1000120000/rp1/i2c@80000/imx219@10 to CFE device /dev/media0 and ISP device /dev/media1 using PiSP variant BCM2712_D0
 opencv:      5.1.0
 numpy:       2.2.4
 camera 0:    imx219 (/base/axi/pcie@1000120000/rp1/i2c@80000/imx219@10)
-gpio18:      18: ip    pn | lo // GPIO18 = input
-pwm overlay: not enabled (software PWM)
+gpio18:      18: a3    pd | lo // GPIO18 = PWM0_CHAN2
+pwm overlay: dtoverlay=pwm-2chan,pin=18,func=2,pin2=19,func2=2
 throttled:   throttled=0x0   (0x0 = no under-voltage or throttling so far)
-cpu temp:    temp=48.3'C
+cpu temp:    temp=46.6'C
 --- src/config.py settings ---
 FRAME_WIDTH = 640
 FRAME_HEIGHT = 480
