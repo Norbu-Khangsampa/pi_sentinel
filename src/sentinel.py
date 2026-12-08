@@ -6,6 +6,7 @@ window when a desktop session is available.
 """
 
 import argparse
+import csv
 import logging
 import os
 import signal
@@ -38,6 +39,12 @@ def parse_args():
                    help="reverse the servo direction if it turns away from the target")
     p.add_argument("--software-pwm", action="store_true",
                    help="skip hardware PWM and use gpiozero/lgpio software PWM")
+    p.add_argument("--csv", metavar="PATH", default=None,
+                   help="write one row per frame (time, target, error, servo angle) to this CSV file")
+    p.add_argument("--start-angle", type=float, default=config.SERVO_CENTER_ANGLE,
+                   help="servo angle to start from, e.g. 60 for a step-response test (default: %(default)s)")
+    p.add_argument("--duration", type=float, default=None,
+                   help="stop automatically after this many seconds")
     p.add_argument("-v", "--verbose", action="store_true")
     return p.parse_args()
 
@@ -91,26 +98,47 @@ def main():
                     getattr(servo, "fallback_reason", "unknown"))
     log.info("Servo on GPIO %d using %s PWM", args.gpio, servo.backend)
 
-    angle = config.SERVO_CENTER_ANGLE
+    angle = args.start_angle
     servo.angle = angle
-    time.sleep(0.5)
+    time.sleep(1.0)  # let the servo reach the start angle before tracking begins
+
+    csv_file = writer = None
+    if args.csv:
+        os.makedirs(os.path.dirname(os.path.abspath(args.csv)), exist_ok=True)
+        csv_file = open(args.csv, "w", newline="")
+        writer = csv.writer(csv_file)
+        # comment lines record the settings this run used
+        csv_file.write(f"# kp={args.kp} deadband={args.deadband} start_angle={args.start_angle} "
+                       f"width={args.width} height={args.height} pwm={servo.backend} "
+                       f"invert={args.invert} hsv_lower={config.HSV_LOWER} hsv_upper={config.HSV_UPPER}\n")
+        writer.writerow(["t_s", "frame", "detected", "cx", "cy", "area",
+                         "error_px", "angle_deg", "moved", "proc_ms"])
+        log.info("Logging every frame to %s", args.csv)
 
     direction = -config.SERVO_DIRECTION if args.invert else config.SERVO_DIRECTION
     center_x = args.width / 2
     frames = 0
     last_report = time.monotonic()
     target = None
+    t0 = time.monotonic()
+    frame_no = 0
 
     try:
         while True:
+            if args.duration is not None and time.monotonic() - t0 >= args.duration:
+                break
             frame = stream.next_frame(timeout=1.0)
             if frame is None:
                 log.warning("Camera stalled, waiting for frames...")
                 continue
             frames += 1
+            frame_no += 1
+            t_frame = time.monotonic()
 
             target = find_target(frame, config.HSV_LOWER, config.HSV_UPPER,
                                  config.MIN_TARGET_AREA)
+            error = None
+            moved = 0
             if target is not None:
                 cx, cy, _ = target
                 error = cx - center_x
@@ -118,6 +146,17 @@ def main():
                     angle += direction * args.kp * error
                     angle = max(config.SERVO_MIN_ANGLE, min(config.SERVO_MAX_ANGLE, angle))
                     servo.angle = angle
+                    moved = 1
+
+            if writer is not None:
+                proc_ms = (time.monotonic() - t_frame) * 1000
+                if target is not None:
+                    writer.writerow([f"{t_frame - t0:.4f}", frame_no, 1, target[0], target[1],
+                                     int(target[2]), f"{error:.1f}", f"{angle:.2f}", moved,
+                                     f"{proc_ms:.2f}"])
+                else:
+                    writer.writerow([f"{t_frame - t0:.4f}", frame_no, 0, "", "", "", "",
+                                     f"{angle:.2f}", 0, f"{proc_ms:.2f}"])
 
             now = time.monotonic()
             if now - last_report >= 2.0:
@@ -141,6 +180,8 @@ def main():
         pass
     finally:
         log.info("Shutting down")
+        if csv_file is not None:
+            csv_file.close()
         servo.angle = config.SERVO_CENTER_ANGLE
         time.sleep(0.3)
         servo.detach()

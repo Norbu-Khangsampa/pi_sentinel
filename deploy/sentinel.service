@@ -12,10 +12,10 @@ After=multi-user.target
 
 [Service]
 Type=simple
-User=pi
+User=tenor
 SupplementaryGroups=video gpio
-WorkingDirectory=/home/pi/pi_sentinel/src
-ExecStart=/usr/bin/python3 /home/pi/pi_sentinel/src/sentinel.py
+WorkingDirectory=/home/tenor/pi_sentinel/src
+ExecStart=/home/tenor/pi_sentinel/.venv/bin/python /home/tenor/pi_sentinel/src/sentinel.py
 Restart=on-failure
 RestartSec=3
 Environment=PYTHONUNBUFFERED=1
