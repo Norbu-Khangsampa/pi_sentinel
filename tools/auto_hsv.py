@@ -59,6 +59,11 @@ blob = hsv[labels == big]
 print(f"largest blob: {area} px ({100 * area / labels.size:.1f}% of frame), "
       f"centre x={cent[big][0]:.0f} y={cent[big][1]:.0f}")
 
+if area > 0.4 * labels.size:
+    print("Target fills too much of the frame: move it back to about 1 m so it "
+          "covers less than ~10-20% of the picture.")
+    sys.exit(2)
+
 p_lo = np.percentile(blob, 2, axis=0)
 p_hi = np.percentile(blob, 98, axis=0)
 margin = np.array([4, 25, 25])

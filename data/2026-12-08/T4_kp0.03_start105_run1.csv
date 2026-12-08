@@ -1,0 +1,7 @@
+# kp=0.03 deadband=20 start_angle=105.0 width=640 height=480 pwm=hardware invert=False hsv_lower=(149, 81, 56) hsv_upper=(169, 246, 229)
+t_s,frame,detected,cx,cy,area,error_px,angle_deg,moved,proc_ms
+0.0000,1,0,,,,,105.00,0,1.89
+0.0125,2,0,,,,,105.00,0,1.20
+0.0458,3,0,,,,,105.00,0,1.22
+0.0792,4,0,,,,,105.00,0,1.20
+0.1125,5,0,,,,,105.00,0,1.19

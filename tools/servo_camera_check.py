@@ -68,12 +68,14 @@ finally:
 
 moving = [r for r in rows if r[1] != 0]
 if moving:
-    px_per_deg = [r[2] / r[1] for r in moving if abs(r[2]) > 2]
-    if px_per_deg:
+    # only trust moves where the match is confident and the image really shifted
+    px_per_deg = [r[2] / r[1] for r in moving if abs(r[2]) > 2 and r[4] > 0.3]
+    if len(px_per_deg) * 2 >= len(moving):
         print(f"median image shift: {np.median(px_per_deg):.1f} px per commanded degree "
               f"({len(px_per_deg)}/{len(moving)} moves produced a shift > 2 px)")
     else:
-        print("NO image shift for any move: the servo is not turning the camera")
+        print("NO image shift for most moves: the servo is not turning the camera "
+              f"({len(px_per_deg)}/{len(moving)} confident shifts)")
 
 if args.csv:
     os.makedirs(os.path.dirname(os.path.abspath(args.csv)), exist_ok=True)
