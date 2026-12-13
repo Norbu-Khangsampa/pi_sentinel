@@ -1,11 +1,11 @@
-# Pi Sentinel – Wiring
+# Wiring
 
 ## Parts
 
 | Part | Notes |
 |------|-------|
 | Raspberry Pi 5 | Raspberry Pi OS Bookworm (64-bit), Lite works fine |
-| Arducam CSI camera | Connected to CAM/DISP 0 or CAM/DISP 1 with the Pi 5 (22-pin) ribbon cable (auto-detected; this build uses CAM/DISP 1) |
+| IMX219 CSI camera | On CAM/DISP 1 with the Pi 5 (22-pin) ribbon cable. CAM/DISP 0 works too, it's auto-detected |
 | SG90 micro servo | 4.8–6 V, ~500–2500 µs pulse range |
 | 5 V supply for the servo | Recommended: a separate 5 V supply or a BEC |
 
@@ -27,18 +27,18 @@
  GPIO17 (11)(12) GPIO18 <-- servo orange (signal)
 ```
 
-**Power note:** a servo stalling or starting up can draw several hundred mA,
+Power: a servo stalling or starting up can draw several hundred mA,
 which can brown out the Pi. If you power the servo from an external 5 V
-supply, **connect its ground to a Pi GND pin** so the signal has a common
+supply, connect its ground to a Pi GND pin so the signal has a common
 reference. A 470–1000 µF capacitor across the servo's 5 V and GND smooths
 the current spikes.
 
 ## Camera
 
-1. Power the Pi off and lift the connector latch on **CAM/DISP 0**.
+1. Power the Pi off and lift the connector latch on CAM/DISP 1 (or 0).
 2. Insert the ribbon cable with the contacts facing the connector's
    contacts, then press the latch closed.
-3. Most Arducam modules are detected automatically. If yours isn't, add the
+3. Most camera modules are detected automatically. If yours isn't, add the
    overlay Arducam lists for your sensor to `/boot/firmware/config.txt`,
    for example:
    ```
