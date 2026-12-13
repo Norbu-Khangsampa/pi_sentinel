@@ -1,7 +1,7 @@
 """Summarise one or more per-frame CSV logs written by sentinel.py --csv.
 
-Prints one Markdown table row per run, so the output can be pasted straight
-into results/README.md. With --plot it also saves an error-vs-time PNG next
+Prints one Markdown table row per run (tools/run_session.sh saves them in the
+day's data folder as summary.md). With --plot it also saves an error-vs-time PNG next
 to each CSV (needs matplotlib: sudo apt install python3-matplotlib).
 
 Metrics

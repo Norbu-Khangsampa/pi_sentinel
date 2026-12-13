@@ -1,4 +1,4 @@
-# Pi Sentinel – Test Plan
+# Test plan
 
 Purpose: replace every "should" and "about" in this project with a number
 measured on the real hardware, saved as raw data in this repo, so that the
@@ -69,26 +69,23 @@ data/
     T3_1m_room.csv …
     T4_kp0.05_start60_run01.csv  (+ .png)
     …
-results/
-  README.md   ← summary tables pasted from analyze_run.py, plots, notes on what went wrong
+    summary.md   ← tables from analyze_run.py (written by run_session.sh)
+    NOTES.md     ← which runs are valid and what went wrong
 ```
 
 ## Which claims each test supports
 
 | Claim (README / portfolio / résumé) | Needs | Status |
 |---|---|---|
-| Camera pipeline runs at N FPS at 640×480 | T1 | first single run: 29.4 FPS (10 s); 3 × 30 s runs still to do |
+| Camera pipeline runs at N FPS at 640×480 | T1 | done 2026-12-08: 29.78 to 29.79 FPS, 3 × 30 s |
 | Tracks a coloured target and centres it in X s | T4 | not measured |
 | Deadband stops the servo hunting near centre | T5 (moves after settle ≈ 0 with deadband, > 0 without) | not measured |
 | Follows a moving target | T6 + video | not measured |
 | Runs at boot as a systemd service | T7 (3/3 reboots) | not measured |
 | Runs without under-voltage on the Pi's 5 V pin | T8 | not measured |
 
-## Known issues to fix before T7
+## Fixed before T7
 
-- `deploy/sentinel.service` uses `User=pi` and `/home/pi/...`; this Pi's user is `tenor`.
-- It calls `/usr/bin/python3`, but OpenCV is currently installed only in `.venv`.
-  Point `ExecStart` at `/home/tenor/pi_sentinel/.venv/bin/python`, or install
-  `python3-opencv` from apt.
-- `docs/wiring.md` says CAM/DISP 0; the camera is on CAM/DISP 1. Both work
-  (it is auto-detected), but the doc should match.
+- `deploy/sentinel.service` now runs as `tenor` with the `.venv` Python (OpenCV
+  is only installed there).
+- `docs/wiring.md` now says CAM/DISP 1, where the camera is.

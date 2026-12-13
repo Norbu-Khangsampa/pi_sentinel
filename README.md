@@ -1,79 +1,81 @@
 # Pi Sentinel
 
-**A Raspberry Pi 5 with a camera finds a coloured object in each frame and
-turns an SG90 servo so the camera follows it along one axis, using a
-proportional controller with a deadband.**
+A Raspberry Pi 5 with a camera finds a coloured object (a purple lid) in each
+frame and turns an SG90 servo so the camera follows it left and right. The
+control is a simple proportional loop with a deadband, written in Python with
+OpenCV.
 
-| | |
-|---|---|
-| **Measured result** | Camera pipeline: 29.8 FPS at 640×480 (3 × 30 s runs); colour detection + control: 1.7 ms per frame. Tracking results: not measured yet ([test plan](docs/test-plan.md), [raw data](data/)) |
-| **Demo** | Tracking clip: coming soon |
+I built this to learn how a camera, a control loop and a servo work together
+on a Pi 5, and to test it properly: every number below comes from raw data in
+[`data/`](data/), and the test plan is in [`docs/test-plan.md`](docs/test-plan.md).
 
-### System diagram
+## Where it stands
 
-```
-┌─────────────────┐ frames ┌──────────────────┐ (cx, cy) ┌─────────────────────────┐ angle ┌──────────────────┐
-│ Arducam CSI     │───────►│ tracker.py       │─────────►│ sentinel.py             │──────►│ servo.py         │
-│ vision.py       │        │ HSV mask         │          │ error = cx − centre     │       │ hardware PWM on  │
-│ background      │        │ erode/dilate x2  │          │ if |error| > 20 px:     │       │ GPIO 18, software│
-│ capture thread  │        │ largest contour  │          │   angle += Kp × error   │       │ PWM fallback     │
-└─────────────────┘        └──────────────────┘          └─────────────────────────┘       └────────┬─────────┘
-        ▲                                                                                          │
-        └──────────────────────────── camera is mounted on the SG90 servo ◄────────────────────────┘
-```
-
-Defaults: `KP = 0.05` degrees per pixel and a 20-pixel deadband
-(`src/config.py`). It runs headless over SSH, or at boot as a systemd service
-(`deploy/sentinel.service`).
-
-### Status / Planned
-
-**Built**
-- Threaded Picamera2 capture with a USB-camera fallback
-- HSV colour-blob tracking and a proportional pan controller with a deadband
-- Pi 5 hardware PWM servo driver with a software fallback
-- systemd service, HSV calibration, FPS benchmark and servo test tools
-
-**In progress (not public yet)**
-- Tracking clip
-- Recorded tracking and throughput results
+- The camera and colour detection work and are measured (see Results).
+- The servo gets the right PWM pulses (1.17 ms at 60°, 1.83 ms at 120°,
+  50 Hz), but in my last test the camera image did not move, so the servo is
+  not turning the camera yet. It's a physical problem (wiring, power or how the
+  camera is mounted) that I still have to find.
+- Because of that, there are no tracking results yet (settle time, overshoot,
+  following a moving target). Those tests are written and ready to run.
 
 ## How it works
 
-1. `vision.py` captures frames in a background thread with Picamera2
-   (falling back to a USB camera if no CSI camera is found).
-2. `tracker.py` converts each frame to HSV, masks the target colour, and
-   finds the centroid of the largest blob.
-3. `sentinel.py` turns the horizontal offset from the frame centre into a
-   servo correction: `angle += Kp × error`, with a deadband to stop jitter.
-4. `servo.py` drives the SG90 with the Pi 5's hardware PWM on GPIO 18,
-   falling back to software PWM when the overlay isn't enabled.
+1. `vision.py` grabs frames in a background thread with Picamera2 (or a USB
+   camera with `--usb-camera`).
+2. `tracker.py` converts each frame to HSV, masks the target colour, cleans up
+   the mask and finds the centre of the largest blob.
+3. `sentinel.py` takes the horizontal error from the centre of the frame. If
+   it's more than 20 px, it moves the servo by `Kp × error` degrees
+   (`Kp = 0.05` by default). Inside 20 px it holds still, so it doesn't jitter.
+4. `servo.py` drives the SG90 with the Pi 5's hardware PWM on GPIO 18, and
+   falls back to software PWM if the PWM overlay isn't enabled.
+
+It runs headless over SSH, or at boot as a systemd service.
+
+## Results
+
+Test session on 2026-12-08, 640×480. Details and which runs were invalid:
+[`data/2026-12-08/NOTES.md`](data/2026-12-08/NOTES.md)
+
+| Test | Result |
+|---|---|
+| Camera throughput, 3 × 30 s | 29.78 to 29.79 FPS (894 frames per run) |
+| Detection + control time per frame | 1.7 ms mean, 1.8 ms 95th percentile, at 30.0 FPS. Measured with the target out of view, so the time with a target in view could be a bit higher |
+| Servo turns the camera | No: under 1 px of image shift at every angle |
+
+## Problems I ran into
+
+- My first runs used old HSV limits for a green target, so the tracker never
+  found the purple lid (0 % of frames). I wrote `tools/auto_hsv.py` to work out
+  the limits from what the camera actually sees.
+- The servo seemed fine from the logs, but I couldn't tell by eye whether the
+  camera moved. `tools/servo_camera_check.py` commands a set of angles and
+  measures how far the image shifts (phase correlation). That's how I found
+  the servo isn't turning the camera.
+- I calibrated the colour with the lid held right in front of the camera
+  (90 % of the frame). `auto_hsv.py` now refuses if the target fills more than
+  40 % of the frame.
+- One servo check passed by mistake: the lid covered the view, so the image
+  matching wasn't reliable. The check now needs confident shifts on at least
+  half the moves.
 
 ## Project structure
 
-```
-pi_sentinel/
-├── src/
-│   ├── sentinel.py       main tracking loop
-│   ├── vision.py         threaded camera capture (Picamera2 / V4L2)
-│   ├── servo.py          SG90 driver (hardware PWM with software fallback)
-│   ├── tracker.py        HSV colour-blob detection
-│   └── config.py         default pins, colours and gains
-├── tools/
-│   ├── servo_test.py     sweep the servo to check wiring
-│   ├── fps_benchmark.py  measure camera throughput
-│   └── color_tuner.py    interactive HSV calibration (needs a display)
-├── deploy/
-│   └── sentinel.service  systemd unit for starting at boot
-├── docs/
-│   └── wiring.md         full wiring, camera and power notes
-└── requirements.txt
-```
+- `src/`: `sentinel.py` (main loop), `vision.py` (camera), `tracker.py`
+  (colour detection), `servo.py` (servo driver), `config.py` (pins, colours, gains)
+- `tools/`: servo and camera checks, FPS benchmark, colour calibration,
+  `analyze_run.py` for the CSV logs, `run_session.sh` to run all the automatic tests
+- `deploy/`: `setup_pi.sh` (one-time setup) and the systemd unit
+- `docs/`: wiring and the test plan
+- `data/`: raw data from each test session, including the bad runs
 
 ## Hardware
 
-- Raspberry Pi 5 running Raspberry Pi OS Bookworm (64-bit, Lite or Desktop)
-- Arducam CSI camera module on **CAM/DISP 0**
+- Raspberry Pi 5 running Raspberry Pi OS (64-bit). Mine is on the Debian 13
+  "trixie" release with Python 3.13
+- IMX219 CSI camera module on CAM/DISP 1 (either connector works, it's
+  auto-detected)
 - SG90 micro servo
 - Optional: a separate 5 V supply for the servo, with its ground tied to the Pi
 
@@ -84,7 +86,7 @@ pi_sentinel/
 | Brown (GND) | Pin 6 |
 
 See [`docs/wiring.md`](docs/wiring.md) for the header diagram, camera setup
-and power advice.
+and power notes.
 
 ## Quickstart
 
@@ -97,6 +99,7 @@ sudo apt install -y python3-opencv python3-numpy python3-picamera2 \
 # 2. Enable hardware PWM on GPIO 18 for smooth servo control
 echo "dtoverlay=pwm-2chan,pin=18,func=2,pin2=19,func2=2" | sudo tee -a /boot/firmware/config.txt
 sudo reboot
+#    (or run: sudo deploy/setup_pi.sh, which also backs up config.txt first)
 
 # 3. Check the hardware
 rpicam-hello --list-cameras
@@ -120,6 +123,8 @@ If you use a virtual environment, create it with
 | `--deadband 20` | Pixels from centre within which the servo holds still |
 | `--usb-camera 0` | Use a USB webcam instead of the CSI camera |
 | `--software-pwm` | Skip hardware PWM (it's used automatically when the overlay is missing) |
+| `--csv run.csv` | Log every frame (target, error, servo angle, time) to a CSV |
+| `--duration 30` | Stop after 30 seconds |
 | `-v` | Debug logging |
 
 ## Calibrating the target colour
@@ -149,3 +154,7 @@ journalctl -u sentinel -f
 | Servo oscillates around the target | Lower `--kp` or raise `--deadband` |
 | Servo turns away from the target | Add `--invert` |
 | Pi reboots when the servo moves | Power the servo from a separate 5 V supply (common ground) |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
