@@ -19,6 +19,14 @@ on a Pi 5, and to test it properly: every number below comes from raw data in
 - Because of that, there are no tracking results yet (settle time, overshoot,
   following a moving target). Those tests are written and ready to run.
 
+## Camera mount
+
+<img src="docs/media/camera-mount-cad.png" width="300" alt="CAD model of the camera mount: a camera held in a red bracket above a round servo housing, on a yellow mast with a heavy round base">
+
+CAD design for the camera mount, made with a classmate in Autodesk Inventor. It
+isn't built yet: the camera is taped to the servo horn for now, and the next
+step is to 3D print the mount and test it.
+
 ## How it works
 
 1. `vision.py` grabs frames in a background thread with Picamera2 (or a USB
