@@ -21,11 +21,15 @@ on a Pi 5, and to test it properly: every number below comes from raw data in
 
 ## Camera mount
 
-<img src="docs/media/camera-mount-cad.png" width="300" alt="CAD model of the camera mount: a camera held in a red bracket above a round servo housing, on a yellow mast with a heavy round base">
+| Assembled | Exploded |
+|---|---|
+| <img src="docs/media/camera-mount-cad.png" width="280" alt="CAD model of the camera mount: a camera in a red bracket above a round servo housing, on a yellow mast with a heavy round base"> | <img src="docs/media/camera-mount-exploded.png" width="320" alt="The same CAD model pulled apart to show the camera, bracket, horn, servo, housing, mast, base and pads"> |
 
-CAD design for the camera mount, made with a classmate in Autodesk Inventor. It
-isn't built yet: the camera is taped to the servo horn for now, and the next
-step is to 3D print the mount and test it.
+I designed this mount with a classmate in Autodesk Inventor. The base and mast
+hold the servo still, and the camera bracket is screwed and pinned to the servo
+horn so it shouldn't slip. The design is finished but not printed or tested yet. For
+now the camera is taped to the horn. Parts, sizes and printing notes are in
+[`docs/camera-mount.md`](docs/camera-mount.md).
 
 ## How it works
 
@@ -79,7 +83,7 @@ Test session on 2026-12-08, 640×480. Details and which runs were invalid:
 - `tools/`: servo and camera checks, FPS benchmark, colour calibration,
   `analyze_run.py` for the CSV logs, `run_session.sh` to run all the automatic tests
 - `deploy/`: `setup_pi.sh` (one-time setup) and the systemd unit
-- `docs/`: wiring and the test plan
+- `docs/`: wiring, the camera mount design and the test plan
 - `data/`: raw data from each test session, including the bad runs
 
 ## Hardware
