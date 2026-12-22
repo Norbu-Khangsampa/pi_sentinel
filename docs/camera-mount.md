@@ -1,8 +1,18 @@
 # Camera mount
 
-A stand that holds the servo still and turns only the camera. I designed it with
-a classmate in Autodesk Inventor 2025. The CAD is finished, but nothing has been
-printed or tested yet, so every number here comes from the CAD model.
+A stand that holds the servo still and turns only the camera. Binayak
+Silwal and I designed it in Autodesk Inventor 2025. The CAD is finished, but
+nothing has been printed or tested yet, so every number here comes from the CAD
+model.
+
+## What's done
+
+- All 9 parts modelled and put together in one assembly
+- Fit checked in CAD: the screw holes line up, and the only overlap is the
+  planned 0.3 mm press fit that holds the servo
+- 8 part drawings with dimensions, and an assembly drawing with a parts list
+
+## Parts
 
 ![Exploded drawing of the mount with nine numbered parts, from the pads at the bottom to the camera at the top](media/camera-mount-parts.png)
 
