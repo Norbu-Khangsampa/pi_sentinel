@@ -6,12 +6,18 @@
 #   - target (purple lid) about 1 m in front of the camera, roughly centred
 #   - nothing else purple in view, nobody walking through the frame
 #
+# Results go in data/<date>. If that folder already exists, a new one with the
+# time added is used, so a second session never overwrites the first.
+#
 #   tools/run_session.sh            # all tests
 #   tools/run_session.sh --no-t1    # skip the camera-speed runs
 set -u
 cd "$(dirname "$0")/.."
 PY=.venv/bin/python
 D=data/$(date +%F)
+if [ -e "$D" ]; then
+    D="${D}_$(date +%H%M%S)"   # keep the earlier session's files
+fi
 mkdir -p "$D"
 LOG="$D/session_$(date +%H%M).txt"
 exec > >(tee -a "$LOG") 2>&1

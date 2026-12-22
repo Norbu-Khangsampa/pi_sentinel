@@ -1,9 +1,9 @@
 # Pi Sentinel
 
 A Raspberry Pi 5 with a camera finds a coloured object (a purple lid) in each
-frame and turns an SG90 servo so the camera follows it left and right. The
-control is a simple proportional loop with a deadband, written in Python with
-OpenCV.
+frame and commands an SG90 servo to keep it centred. On each frame, the code
+adds a small correction to the servo angle and holds still when the target is
+close to the centre. It's written in Python with OpenCV.
 
 I built this to learn how a camera, a control loop and a servo work together
 on a Pi 5, and to test it properly: every number below comes from raw data in
@@ -26,12 +26,15 @@ on a Pi 5, and to test it properly: every number below comes from raw data in
 2. `tracker.py` converts each frame to HSV, masks the target colour, cleans up
    the mask and finds the centre of the largest blob.
 3. `sentinel.py` takes the horizontal error from the centre of the frame. If
-   it's more than 20 px, it moves the servo by `Kp × error` degrees
-   (`Kp = 0.05` by default). Inside 20 px it holds still, so it doesn't jitter.
+   it's more than 20 px, it adds `Kp × error` degrees to the servo angle
+   (`Kp = 0.05` by default). This happens on every frame, so the corrections
+   add up until the target is back near the centre. Inside 20 px it holds
+   still, which is meant to stop jitter (not measured yet).
 4. `servo.py` drives the SG90 with the Pi 5's hardware PWM on GPIO 18, and
    falls back to software PWM if the PWM overlay isn't enabled.
 
-It runs headless over SSH, or at boot as a systemd service.
+It runs headless over SSH. There's also a systemd service to start it at boot,
+but I haven't tested that yet.
 
 ## Results
 
@@ -40,9 +43,9 @@ Test session on 2026-12-08, 640×480. Details and which runs were invalid:
 
 | Test | Result |
 |---|---|
-| Camera throughput, 3 × 30 s | 29.78 to 29.79 FPS (894 frames per run) |
+| Camera throughput, 3 × 30 s ([first run](data/2026-12-08/first_run/T1_fps_run01.txt)) | 29.78 to 29.79 FPS (894 frames per run) |
 | Detection + control time per frame | 1.7 ms mean, 1.8 ms 95th percentile, at 30.0 FPS. Measured with the target out of view, so the time with a target in view could be a bit higher |
-| Servo turns the camera | No: under 1 px of image shift at every angle |
+| Servo turns the camera ([data](data/2026-12-08/first_run/T2_camera_shift.csv)) | No: under 1 px of image shift at every angle |
 
 ## Problems I ran into
 
@@ -55,7 +58,8 @@ Test session on 2026-12-08, 640×480. Details and which runs were invalid:
   the servo isn't turning the camera.
 - I calibrated the colour with the lid held right in front of the camera
   (90 % of the frame). `auto_hsv.py` now refuses if the target fills more than
-  40 % of the frame.
+  40 % of the frame. The limits in `config.py` are still from that close-up, so
+  they need redoing with the lid about 1 m away.
 - One servo check passed by mistake: the lid covered the view, so the image
   matching wasn't reliable. The check now needs confident shifts on at least
   half the moves.
@@ -101,18 +105,19 @@ echo "dtoverlay=pwm-2chan,pin=18,func=2,pin2=19,func2=2" | sudo tee -a /boot/fir
 sudo reboot
 #    (or run: sudo deploy/setup_pi.sh, which also backs up config.txt first)
 
-# 3. Check the hardware
+# 3. Make the virtual environment, from the repo folder. run_session.sh and the
+#    boot service use it, and it needs the flag to see the apt packages
+python3 -m venv --system-site-packages .venv
+
+# 4. Check the hardware
 rpicam-hello --list-cameras
-python3 tools/servo_test.py        # servo sweeps centre → left → right → centre
-python3 tools/fps_benchmark.py     # camera throughput, headless
+.venv/bin/python tools/servo_test.py        # servo sweeps centre → left → right → centre
+.venv/bin/python tools/fps_benchmark.py     # camera throughput, headless
 
-# 4. Run the tracker
-python3 src/sentinel.py            # headless, status printed to the log
-python3 src/sentinel.py --show     # with a preview window (desktop/VNC only)
+# 5. Run the tracker
+.venv/bin/python src/sentinel.py            # headless, status printed to the log
+.venv/bin/python src/sentinel.py --show     # with a preview window (desktop/VNC only)
 ```
-
-If you use a virtual environment, create it with
-`python3 -m venv --system-site-packages .venv` so it can see Picamera2.
 
 ### Options
 
@@ -129,9 +134,18 @@ If you use a virtual environment, create it with
 
 ## Calibrating the target colour
 
-`tools/color_tuner.py` opens HSV sliders with live mask and result views. It
-needs a screen, so run it from the Pi desktop, over VNC, or with `ssh -X`.
-Press `q` when only the target shows white, then paste the printed
+Put the target about 1 m from the camera, then run:
+
+```bash
+.venv/bin/python tools/auto_hsv.py --hue 120 170 --write   # purple
+```
+
+It finds the target, works out the HSV limits and writes them to `src/config.py`.
+It doesn't need a screen. For another colour, change the `--hue` range.
+
+To set the limits by hand, `tools/color_tuner.py` opens HSV sliders with live
+mask and result views. It needs a screen, so run it from the Pi desktop, over
+VNC, or with `ssh -X`. Press `q` when only the target shows white, then paste the printed
 `HSV_LOWER` / `HSV_UPPER` values into `src/config.py`.
 
 ## Running at boot

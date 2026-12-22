@@ -4,7 +4,7 @@
 
 | Part | Notes |
 |------|-------|
-| Raspberry Pi 5 | Raspberry Pi OS Bookworm (64-bit), Lite works fine |
+| Raspberry Pi 5 | Raspberry Pi OS (64-bit), Lite works fine. Mine is on the trixie release |
 | IMX219 CSI camera | On CAM/DISP 1 with the Pi 5 (22-pin) ribbon cable. CAM/DISP 0 works too, it's auto-detected |
 | SG90 micro servo | 4.8–6 V, ~500–2500 µs pulse range |
 | 5 V supply for the servo | Recommended: a separate 5 V supply or a BEC |
