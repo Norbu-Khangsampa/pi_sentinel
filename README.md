@@ -25,10 +25,13 @@ on a Pi 5, and to test it properly: every number below comes from raw data in
 |---|---|
 | <img src="docs/media/camera-mount-cad.png" width="280" alt="CAD model of the camera mount: a camera in a red bracket above a round servo housing, on a yellow mast with a heavy round base"> | <img src="docs/media/camera-mount-exploded.png" width="320" alt="The same CAD model pulled apart to show the camera, bracket, horn, servo, housing, mast, base and pads"> |
 
-I designed this mount with a classmate in Autodesk Inventor. The base and mast
+Binayak Silwal and I designed this mount in Autodesk Inventor. The base and mast
 hold the servo still, and the camera bracket is screwed and pinned to the servo
-horn so it shouldn't slip. The design is finished but not printed or tested yet. For
-now the camera is taped to the horn. Parts, sizes and printing notes are in
+horn so it shouldn't slip.
+
+Done so far: all 9 parts modelled, the full assembly checked for fit, 8 part
+drawings with dimensions, and an assembly drawing with a parts list. Next we 3D
+print it and test it. Parts, sizes and printing notes are in
 [`docs/camera-mount.md`](docs/camera-mount.md).
 
 ## How it works
