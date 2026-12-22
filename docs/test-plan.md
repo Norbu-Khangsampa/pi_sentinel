@@ -45,7 +45,8 @@ README, portfolio, résumé and LinkedIn quote the same figures.
 
 `tools/run_session.sh` runs T0, T2, colour calibration (`tools/auto_hsv.py`),
 T1, T3 (one case), T4, T5 and T8 in one go, about 12 minutes, and writes
-`summary.md` in the day's data folder. It stops early if the servo does not
+`summary.md` in the day's data folder. A second session on the same day gets its
+own folder with the time added (`data/<date>_<HHMMSS>/`), so nothing is overwritten. It stops early if the servo does not
 move the camera or the target is not in view. T3's other distances and
 lighting, T6 and T7 still need a person.
 
@@ -71,6 +72,7 @@ data/
     …
     summary.md   ← tables from analyze_run.py (written by run_session.sh)
     NOTES.md     ← which runs are valid and what went wrong
+  2026-12-08_174200/   ← example of a second session on the same day
 ```
 
 ## Which claims each test supports
