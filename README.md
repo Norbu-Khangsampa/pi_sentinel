@@ -86,7 +86,9 @@ Test session on 2026-12-08, 640×480. Details and which runs were invalid:
 - `tools/`: servo and camera checks, FPS benchmark, colour calibration,
   `analyze_run.py` for the CSV logs, `run_session.sh` to run all the automatic tests
 - `deploy/`: `setup_pi.sh` (one-time setup) and the systemd unit
-- `docs/`: wiring, the camera mount design and the test plan
+- `docs/`: wiring, the camera mount design, the test plan and the checklist for
+  the [next session](docs/next-session.md)
+- `tests/`: tests that run on any computer, without the Pi
 - `data/`: raw data from each test session, including the bad runs
 
 ## Hardware
@@ -146,6 +148,17 @@ rpicam-hello --list-cameras
 | `--csv run.csv` | Log every frame (target, error, servo angle, time) to a CSV |
 | `--duration 30` | Stop after 30 seconds |
 | `-v` | Debug logging |
+
+## Testing without the Pi
+
+These tests use a fake camera and a fake servo to check the colour detection, the
+servo angle maths, the tracking loop and the analysis script. They can't show
+that the real servo turns the camera.
+
+```bash
+pip install opencv-python numpy
+python -m unittest discover tests
+```
 
 ## Calibrating the target colour
 
