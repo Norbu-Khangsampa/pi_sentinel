@@ -1,7 +1,8 @@
 # Next session
 
-What to do when I have the Pi again, in order. The servo isn't turning the
-camera yet, so that comes first. Run everything from the repo folder on the Pi.
+What to do when I have the Pi again, in order. The servo stopped turning
+the camera in the December setup, so that comes first. Run everything from the repo
+folder on the Pi.
 
 ## 1. Update the code
 

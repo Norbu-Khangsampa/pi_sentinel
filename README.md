@@ -11,12 +11,16 @@ on a Pi 5, and to test it properly: every number below comes from raw data in
 
 ## Where it stands
 
-- The camera and colour detection work and are measured (see Results).
-- The servo gets the right PWM pulses (1.17 ms at 60°, 1.83 ms at 120°,
-  50 Hz), but in my last test the camera image did not move, so the servo is
-  not turning the camera yet. It's a physical problem (wiring, power or how the
-  camera is mounted) that I still have to find.
-- Because of that, there are no tracking results yet (settle time, overshoot,
+- When I first built it in spring 2026, it worked: the servo turned the camera to
+  follow the target. I was building it to learn, so I didn't record any data or
+  video.
+- In December 2026 I set it up again to measure it. The camera and colour
+  detection are measured (see Results).
+- In that setup the servo stopped turning the camera. It gets the right PWM
+  pulses (1.17 ms at 60°, 1.83 ms at 120°, 50 Hz), but the camera image did not
+  move. It's a physical problem (wiring, power or how the camera is mounted) that
+  I still have to find.
+- Because of that, there are no measured tracking results yet (settle time, overshoot,
   following a moving target). Those tests are written and ready to run.
 
 ## Camera mount
@@ -44,12 +48,13 @@ print it and test it. Parts, sizes and printing notes are in
    it's more than 20 px, it adds `Kp × error` degrees to the servo angle
    (`Kp = 0.05` by default). This happens on every frame, so the corrections
    add up until the target is back near the centre. Inside 20 px it holds
-   still, which is meant to stop jitter (not measured yet).
+   still. In the first build that stopped the servo hunting near the centre, but I
+   haven't measured it.
 4. `servo.py` drives the SG90 with the Pi 5's hardware PWM on GPIO 18, and
    falls back to software PWM if the PWM overlay isn't enabled.
 
-It runs headless over SSH. There's also a systemd service to start it at boot,
-but I haven't tested that yet.
+It runs headless over SSH. A systemd service starts it at boot. I tried that on the
+first build and it worked, but the 3-reboot test in the test plan isn't recorded yet.
 
 ## Results
 
@@ -60,7 +65,7 @@ Test session on 2026-12-08, 640×480. Details and which runs were invalid:
 |---|---|
 | Camera throughput, 3 × 30 s ([first run](data/2026-12-08/first_run/T1_fps_run01.txt)) | 29.78 to 29.79 FPS (894 frames per run) |
 | Detection + control time per frame | 1.7 ms mean, 1.8 ms 95th percentile, at 30.0 FPS. Measured with the target out of view, so the time with a target in view could be a bit higher |
-| Servo turns the camera ([data](data/2026-12-08/first_run/T2_camera_shift.csv)) | No: under 1 px of image shift at every angle |
+| Servo turns the camera, December setup ([data](data/2026-12-08/first_run/T2_camera_shift.csv)) | No: under 1 px of image shift at every angle |
 
 ## Problems I ran into
 
@@ -70,7 +75,7 @@ Test session on 2026-12-08, 640×480. Details and which runs were invalid:
 - The servo seemed fine from the logs, but I couldn't tell by eye whether the
   camera moved. `tools/servo_camera_check.py` commands a set of angles and
   measures how far the image shifts (phase correlation). That's how I found
-  the servo isn't turning the camera.
+  the servo wasn't turning the camera in the December setup.
 - I calibrated the colour with the lid held right in front of the camera
   (90 % of the frame). `auto_hsv.py` now refuses if the target fills more than
   40 % of the frame. The limits in `config.py` are still from that close-up, so
